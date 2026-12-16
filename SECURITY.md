@@ -11,7 +11,7 @@
 
 Found something that shouldn't be? Please **do not open a public issue**.
 
-- Email: **parsaeynali@gmail.com** (or open a private security advisory via GitHub: *Security → Report a vulnerability*)
+- Email: **parsabotcreator@gmail.com** (or open a private security advisory via GitHub: *Security → Report a vulnerability*)
 - Include reproduction steps, the affected route/file, and any impact assessment.
 
 You will receive an acknowledgement within **72 hours**. Fixes are prioritised by severity and released on `main` as soon as ready; you will be credited in the release notes (unless you prefer to stay anonymous).
