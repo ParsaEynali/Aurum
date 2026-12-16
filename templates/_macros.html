@@ -1,0 +1,13 @@
+{% macro item_card(item, i=0, delay=0) -%}
+<article class="card tilt reveal menu-item" style="--d:{{ delay }}s" data-name="{{ item.name|lower }}" data-category="{{ item.category }}">
+  <div class="card-img"><img src="{{ url_for('static', filename=item.image) }}" alt="{{ item.name }}" loading="lazy" /></div>
+  <div class="card-body">
+    <h3>{{ item.name }}</h3>
+    <p>{{ item.description }}</p>
+    <div class="card-foot">
+      <span class="price">{{ '%.2f'|format(item.price) }} &euro;</span>
+      <button class="btn solid btn-add" data-item-id="{{ item.id }}" data-item-name="{{ item.name }}">Add to cart</button>
+    </div>
+  </div>
+</article>
+{%- endmacro %}

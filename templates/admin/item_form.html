@@ -1,0 +1,46 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin %}
+<div class="admin-panel narrow reveal visible">
+  <div class="admin-panel-head">
+    <h2>{{ 'Edit' if item else 'New item' }}{% if item %} — {{ item.name }}{% endif %}</h2>
+  </div>
+  <form method="post" class="auth-form admin-form"
+        action="{{ url_for('admin_item_edit', item_id=item.id) if item else url_for('admin_item_new') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <label>Name
+      <input type="text" name="name" required maxlength="80" value="{{ (form.name if form else item.name if item else '') }}" />
+    </label>
+    <label>Category
+      <select name="category" required>
+        {% for category in categories %}
+        <option value="{{ category }}" {% if (form.category if form else item.category if item else '') == category %}selected{% endif %}>{{ category|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Description
+      <textarea name="description" rows="3" maxlength="280">{{ (form.description if form else item.description if item else '') }}</textarea>
+    </label>
+    <label>Price in euros
+      <input type="text" name="price" required inputmode="decimal" placeholder="4.50"
+             value="{{ (form.price if form else ('%.2f'|format(item.price) if item else '')) }}" />
+    </label>
+    <label>Image
+      <select name="image">
+        {% for image in images %}
+        <option value="{{ image }}" {% if (form.image if form else item.image if item else '') == image %}selected{% endif %}>{{ image.rsplit('/', 1)[-1] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" name="featured" {% if form %}{{ 'checked' if form.get('featured') }}{% elif item and item.featured %}checked{% endif %} />
+      Featured on the home page
+    </label>
+    <label class="check-row">
+      <input type="checkbox" name="active" {% if form %}{{ 'checked' if form.get('active') }}{% elif (not item or item.active) %}checked{% endif %} />
+      Visible on the menu
+    </label>
+    <button class="btn solid magnetic wide" type="submit">Save item</button>
+  </form>
+</div>
+{% endblock %}

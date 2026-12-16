@@ -1,0 +1,15 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin %}
+<div class="admin-panel reveal visible">
+  <h2>Users</h2>
+  {% for account in users %}
+  <div class="admin-row">
+    <div class="admin-item-info">
+      <h3>{{ account.username }} {% if account.is_admin %}<span class="pill">admin</span>{% endif %}</h3>
+      <p class="muted">{{ account.email }} · joined {{ account.created_at.strftime('%d %b %Y') }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

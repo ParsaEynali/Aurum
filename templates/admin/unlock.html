@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Admin unlock — Aurum{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="wrap">
+    <div class="auth-card reveal visible">
+      <p class="kicker">Staff Only</p>
+      <h2>Unlock the panel</h2>
+      <div class="divider">&#10022;</div>
+      <p class="auth-alt">One more word between you and the back office.</p>
+      <form method="post" action="{{ url_for('admin_unlock') }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label>Secret word
+          <input type="password" name="secret_word" required placeholder="••••••••" autocomplete="off" />
+        </label>
+        <button class="btn solid magnetic wide" type="submit">Unlock</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

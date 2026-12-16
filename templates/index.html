@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_card %}
+
+{% block title %}Aurum — Café &amp; Patisserie{% endblock %}
+
+{% block hero %}
+<header class="hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="kicker reveal">Café &amp; Patisserie</p>
+    <h1 class="reveal" style="--d:.12s">Aurum</h1>
+    <p class="tagline reveal" style="--d:.24s">Artisan coffee pulled to a golden crema, pastries laminated over three days and desserts finished with edible gold — everything here is treated like treasure.</p>
+    <div class="cta-row reveal" style="--d:.36s">
+      <a class="btn solid magnetic" href="{{ url_for('menu') }}">Explore the Menu</a>
+      <a class="btn magnetic" href="{{ url_for('about') }}">Our Story</a>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Signature Selection</p>
+      <h2>Crafted in Gold</h2>
+      <div class="divider">&#10022;</div>
+    </div>
+    <div class="grid">
+      {% for item in featured %}
+        {{ item_card(item, loop.index0, loop.index0 * 0.12) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap quote reveal">
+    <span class="mark">&#10077;</span>
+    <blockquote>The espresso arrived crowned with crema so fine it looked like it had been sifted through silk.</blockquote>
+    <cite> — A regular, table 4</cite>
+  </div>
+</section>
+
+<section class="banner" id="reserve">
+  <div class="wrap reveal">
+    <p class="kicker">The Experience</p>
+    <h2>Reserve Your Table</h2>
+    <p class="tagline">Marble tables, quiet corners and the scent of fresh beans — book a moment for yourself.</p>
+    <form class="reserve-form" method="post" action="{{ url_for('reserve') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div class="form-grid">
+        <label>Name <input type="text" name="name" required maxlength="80" placeholder="Your name" /></label>
+        <label>Email <input type="email" name="email" required maxlength="120" placeholder="you@example.com" /></label>
+        <label>Guests
+          <select name="guests">
+            {% for n in range(1, 13) %}<option value="{{ n }}" {% if n == 2 %}selected{% endif %}>{{ n }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Date <input type="date" name="date" required /></label>
+        <label>Time <input type="time" name="time" required value="10:00" /></label>
+        <button class="btn solid magnetic" type="submit">Reserve</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

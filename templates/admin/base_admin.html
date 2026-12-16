@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Admin — Aurum{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap">
+    <div class="admin-head reveal visible">
+      <div>
+        <p class="kicker">Staff Only</p>
+        <h1>Admin Panel</h1>
+      </div>
+      <nav class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint == 'admin_dashboard' %}class="active"{% endif %}>Dashboard</a>
+        <a href="{{ url_for('admin_items') }}" {% if request.endpoint in ('admin_items', 'admin_item_new', 'admin_item_edit') %}class="active"{% endif %}>Menu</a>
+        <a href="{{ url_for('admin_orders') }}" {% if request.endpoint in ('admin_orders', 'admin_order_status') %}class="active"{% endif %}>Orders</a>
+        <a href="{{ url_for('admin_reservations') }}" {% if request.endpoint in ('admin_reservations', 'admin_reservation_delete') %}class="active"{% endif %}>Reservations</a>
+        <a href="{{ url_for('admin_users') }}" {% if request.endpoint == 'admin_users' %}class="active"{% endif %}>Users</a>
+      </nav>
+    </div>
+    {% block admin %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

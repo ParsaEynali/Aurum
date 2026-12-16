@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in — Aurum{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="wrap">
+    <div class="auth-card reveal visible">
+      <p class="kicker">Welcome Back</p>
+      <h2>Sign in</h2>
+      <div class="divider">&#10022;</div>
+      <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label>Username or email
+          <input type="text" name="username" required maxlength="120" value="{{ username or '' }}" placeholder="aurum_demo" autocomplete="username" />
+        </label>
+        <label>Password
+          <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password" />
+        </label>
+        <button class="btn solid magnetic wide" type="submit">Sign in</button>
+      </form>
+      <p class="auth-alt">New to Aurum? <a href="{{ url_for('register') }}">Create an account</a></p>
+      <p class="auth-demo">Demo account — <code>aurum_demo</code> / <code>aurum-demo-2024</code> · admin — <code>aurelius</code> / <code>aurelius-2024</code></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

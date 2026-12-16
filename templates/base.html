@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Aurum — Café &amp; Patisserie{% endblock %}</title>
+  <meta name="description" content="{% block description %}Aurum is a luxury café and patisserie — artisan coffee, golden pastries and handcrafted elegance.{% endblock %}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{% block og_title %}Aurum — Café &amp; Patisserie{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}A luxury café and patisserie experience. Hover, click, scroll — now with accounts, cart and orders.{% endblock %}" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/ParsaEynali/Aurum/main/preview/preview.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0a08'/%3E%3Cpath d='M50 18 82 50 50 82 18 50Z' fill='none' stroke='%23d4af37' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%23d4af37'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="nav" id="nav">
+    <a class="logo" href="{{ url_for('home') }}">AURUM<span>.</span></a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+    <div class="nav-links" id="nav-links">
+      <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}class="active"{% endif %}>Home</a>
+      <a href="{{ url_for('menu') }}" {% if request.endpoint == 'menu' %}class="active"{% endif %}>Menu</a>
+      <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}class="active"{% endif %}>About</a>
+      <a href="{{ url_for('bakers') }}" {% if request.endpoint == 'bakers' %}class="active"{% endif %}>Bakers</a>
+      {% if user %}
+        <a href="{{ url_for('orders') }}" {% if request.endpoint in ('orders', 'order_detail') %}class="active"{% endif %}>My Orders</a>
+        <a href="{{ url_for('cart') }}" class="cart-link {% if request.endpoint == 'cart' %}active{% endif %}">
+          Cart <span class="cart-badge" id="cart-badge">{{ cart_count }}</span>
+        </a>
+        {% if user.is_admin %}<a href="{{ url_for('admin_dashboard') }}" class="nav-cta">Admin</a>{% endif %}
+        <a href="#" id="logout-link">Sign out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}class="active"{% endif %}>Sign in</a>
+        <a href="{{ url_for('register') }}" class="nav-cta {% if request.endpoint == 'register' %}active{% endif %}">Join Aurum</a>
+      {% endif %}
+    </div>
+  </nav>
+  <form id="logout-form" method="post" action="{{ url_for('logout') }}" hidden>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+  </form>
+
+  <div class="flashes" id="flashes">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="toast {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  {% block hero %}{% endblock %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="foot-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('menu') }}">Menu</a>
+      <a href="{{ url_for('about') }}">About</a>
+      <a href="{{ url_for('bakers') }}">Bakers</a>
+      {% if user %}<a href="{{ url_for('orders') }}">My Orders</a>{% endif %}
+    </div>
+    <p>AURUM <span class="gold">&#10022;</span> Coffee, patisserie &amp; boulangerie — crafted in gold.</p>
+    <p>Made with <span class="gold">&#10022;</span> by <a href="https://github.com/ParsaEynali" target="_blank" rel="noopener">@ParsaEynali</a></p>
+  </footer>
+
+  <script>window.AURUM = { csrf: "{{ csrf_token }}", signedIn: {{ 'true' if user else 'false' }} };</script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

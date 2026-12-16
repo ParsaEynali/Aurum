@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}About — Aurum{% endblock %}
+{% block description %}The story of Aurum — a luxury café and patisserie where every cup and every loaf is treated like gold.{% endblock %}
+
+{% block hero %}
+<header class="page-hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="kicker reveal">Our Story</p>
+    <h1 class="reveal" style="--d:.12s">About</h1>
+    <p class="tagline reveal" style="--d:.24s">One counter, two crafts: espresso and pastry — joined by a single obsession with detail.</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap story">
+    <div class="story-text">
+      <p class="kicker reveal">Since MMXVIII</p>
+      <h2 class="reveal" style="--d:.1s">Where Coffee Becomes Gold</h2>
+      <div class="divider reveal" style="--d:.15s; margin-left:0;">&#10022;</div>
+      <p class="reveal" style="--d:.2s">Aurum began with a single belief: that a cup of coffee deserves the same reverence as a glass of fine wine. We roast in small batches, dial in every espresso by hand and weigh our flour the way jewellers weigh stones.</p>
+      <p class="reveal" style="--d:.3s">Our croissants rest for three days before they ever meet the oven. Our blends are composed like perfumes — a bright Ethiopian heart, a chocolatey Brazilian base, a whisper of washed robusta for body.</p>
+      <p class="reveal" style="--d:.4s">Everything is made in the room you sit in. If you hear the grinder at dawn, that is not a machine — that is the bakery waking up.</p>
+    </div>
+    <div class="story-img tilt reveal" style="--d:.2s">
+      <img src="{{ url_for('static', filename='assets/img/kitchen.jpg') }}" alt="Bakers and baristas at work in the Aurum kitchen" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">The Craft</p>
+      <h2>Moments in the Atelier</h2>
+      <div class="divider">&#10022;</div>
+    </div>
+    <div class="gallery">
+      <div class="gallery-item tilt reveal"><img src="{{ url_for('static', filename='assets/img/bread.jpg') }}" alt="Fresh rustic bread" loading="lazy" /></div>
+      <div class="gallery-item tilt reveal" style="--d:.1s"><img src="{{ url_for('static', filename='assets/img/croissant.jpg') }}" alt="Golden croissant detail" loading="lazy" /></div>
+      <div class="gallery-item tilt reveal" style="--d:.2s"><img src="{{ url_for('static', filename='assets/img/pretzel.jpg') }}" alt="Artisan pretzel" loading="lazy" /></div>
+      <div class="gallery-item tilt reveal" style="--d:.3s"><img src="{{ url_for('static', filename='assets/img/cupcakes.jpg') }}" alt="Decorated cupcakes" loading="lazy" /></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">What We Live By</p>
+      <h2>House Values</h2>
+      <div class="divider">&#10022;</div>
+    </div>
+    <div class="grid values">
+      <div class="card tilt reveal">
+        <span class="icon">&#10022;</span>
+        <h3>Patientes</h3>
+        <p>Three days of laminating, eighteen hours of cold brew — nothing worth drinking was ever rushed.</p>
+      </div>
+      <div class="card tilt reveal" style="--d:.12s">
+        <span class="icon">&#10022;</span>
+        <h3>Qualitas</h3>
+        <p>Single-origin beans, cultured butter, in-season fruit. If an ingredient cannot shine alone, it does not enter.</p>
+      </div>
+      <div class="card tilt reveal" style="--d:.24s">
+        <span class="icon">&#10022;</span>
+        <h3>Generositatis</h3>
+        <p>Every espresso comes with a small tasting note, and every regular with a name — never a number.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="banner">
+  <div class="wrap quote reveal">
+    <span class="mark">&#10077;</span>
+    <blockquote>We do not sell coffee. We sell the five quiet minutes you drink it in.</blockquote>
+    <cite> — Aurelius, Head Baker</cite>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — Aurum{% endblock %}
+
+{% block hero %}
+<header class="page-hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="kicker reveal">Your History</p>
+    <h1 class="reveal" style="--d:.12s">My Orders</h1>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap">
+    {% if orders %}
+    <div class="orders-list reveal visible">
+      {% for order in orders %}
+      <a class="order-row" href="{{ url_for('order_detail', order_id=order.id) }}">
+        <span class="order-id">#{{ order.id }}</span>
+        <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
+        <span class="order-date">{{ order.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+        <span class="price">{{ '%.2f'|format(order.total) }} &euro;</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="cart-empty reveal visible">
+      <div class="divider">&#10022;</div>
+      <h2>No orders yet</h2>
+      <p class="tagline">Your first golden cup is waiting on the menu.</p>
+      <a class="btn solid magnetic" href="{{ url_for('menu') }}">Browse the menu</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
