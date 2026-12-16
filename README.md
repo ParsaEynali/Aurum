@@ -27,6 +27,18 @@ Then open in your browser: `http://127.0.0.1:5000`
 
 Demo accounts: **`aurum_demo` / `aurum-demo-2024`** · admin: **`aurelius` / `aurelius-2024`**
 
+## 🌐 About GitHub Pages
+
+> ⚠️ **This app cannot run on GitHub Pages — please don't enable it for this repo.**
+
+GitHub Pages only serves **static files** (HTML/CSS/JS). Since v1.1.0, Aurum is a real server-side application: Flask routes, an SQLAlchemy database, sessions, a cart API and an admin panel. None of that can execute on Pages — enabling it would only publish a broken, unstyled shell with dead links.
+
+Instead, run it where Python runs:
+
+- **Locally** — the three commands above, then open `http://127.0.0.1:5000`
+- **Free Python hosts** — [PythonAnywhere](https://www.pythonanywhere.com), [Render](https://render.com) or [Railway](https://railway.app) all run Flask out of the box
+- **The static era** — the pure front-end version lives on as the [v1.0.0 tag](https://github.com/ParsaEynali/Aurum/releases/tag/v1.0.0) if you only need a visual preview
+
 ## ⚙️ Configuration (environment variables)
 
 | Variable | Description | Default (dev only) |
