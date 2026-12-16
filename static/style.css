@@ -1090,3 +1090,206 @@ footer .gold {
   .flashes { left: 16px; right: 16px; top: 76px; }
   .toast { max-width: none; }
 }
+
+/* ===== Admin panel ===== */
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 110px 0 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-head h1 { font-size: 2.6rem; }
+
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-nav a {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.admin-nav a:hover { color: var(--gold); border-color: var(--gold-dark); }
+
+.admin-nav a.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 34px;
+}
+
+.stat-card {
+  padding: 22px 20px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-value {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.admin-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.admin-panel {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 24px;
+}
+
+.admin-panel.narrow { max-width: 640px; }
+
+.admin-panel h2 { font-size: 1.5rem; margin-bottom: 16px; }
+
+.admin-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.admin-panel-head h2 { margin-bottom: 0; }
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.admin-row:last-child { border-bottom: none; }
+.admin-row .price { margin-left: auto; white-space: nowrap; }
+
+.admin-item-info { flex: 1; min-width: 140px; }
+.admin-item-info h3 { font-size: 1.15rem; margin-bottom: 3px; }
+
+.muted { color: var(--muted); font-family: var(--sans); font-size: 0.85rem; }
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.admin-actions .price { margin-left: 0; }
+
+.inline-form { display: inline-flex; }
+
+.admin-empty {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  padding: 10px 0;
+}
+
+.pill {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--gold-dark);
+  border-radius: 999px;
+  padding: 2px 10px;
+  vertical-align: middle;
+}
+
+.pill.off { color: var(--muted); border-color: var(--border); }
+
+.btn.small {
+  font-size: 0.8rem !important;
+  padding: 8px 14px !important;
+}
+
+.btn.danger {
+  color: #c0564f !important;
+  border-color: rgba(192, 86, 79, 0.4) !important;
+}
+
+.btn.danger:hover { border-color: #c0564f !important; }
+
+.btn.admin-unlock-word { display: none; }
+
+.admin-form select,
+.admin-form textarea,
+.auth-form select,
+.auth-form textarea {
+  padding: 11px 14px;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.25s ease;
+  color-scheme: dark;
+  width: 100%;
+  resize: vertical;
+}
+
+.admin-form select:focus,
+.admin-form textarea:focus { border-color: var(--gold); }
+
+.admin-form .check-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.admin-form .check-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--gold);
+}

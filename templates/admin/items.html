@@ -1,0 +1,34 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin %}
+<div class="admin-panel reveal visible">
+  <div class="admin-panel-head">
+    <h2>Menu items</h2>
+    <a class="btn solid" href="{{ url_for('admin_item_new') }}">+ New item</a>
+  </div>
+  {% for item in items %}
+  <div class="admin-row">
+    <img class="cart-thumb" src="{{ url_for('static', filename=item.image) }}" alt="{{ item.name }}" loading="lazy" />
+    <div class="admin-item-info">
+      <h3>{{ item.name }} {% if not item.active %}<span class="pill off">hidden</span>{% endif %} {% if item.featured %}<span class="pill">featured</span>{% endif %}</h3>
+      <p class="muted">{{ item.category }} — {{ item.description|truncate(70) }}</p>
+    </div>
+    <span class="price">{{ '%.2f'|format(item.price) }} &euro;</span>
+    <div class="admin-actions">
+      <a class="btn small" href="{{ url_for('admin_item_edit', item_id=item.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin_item_toggle', item_id=item.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="btn small" type="submit">{{ 'Hide' if item.active else 'Show' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_item_delete', item_id=item.id) }}" class="inline-form"
+            onsubmit="return confirm('Remove {{ item.name }} from the menu?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="btn small danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="admin-empty">The menu is empty — add the first item.</p>
+  {% endfor %}
+</div>
+{% endblock %}

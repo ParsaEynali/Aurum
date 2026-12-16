@@ -25,6 +25,17 @@ CATEGORY_TITLES = {
     "patisserie": ("Patisserie", "The Golden Sweet"),
     "boulangerie": ("Boulangerie", "From the Oven"),
 }
+ORDER_STATUSES = ["received", "preparing", "ready", "completed"]
+ITEM_IMAGES = [
+    "assets/img/croissant.jpg",
+    "assets/img/croissants.jpg",
+    "assets/img/bread.jpg",
+    "assets/img/cake.jpg",
+    "assets/img/dessert.jpg",
+    "assets/img/cupcakes.jpg",
+    "assets/img/pretzel.jpg",
+    "assets/img/kitchen.jpg",
+]
 
 
 def create_app():
@@ -32,6 +43,7 @@ def create_app():
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key-change-me-in-production")
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///aurum.db")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["ADMIN_SECRET_WORD"] = os.environ.get("ADMIN_SECRET_WORD", "aurum-admin-unlock")
 
     db.init_app(app)
     register_routes(app)
@@ -59,6 +71,19 @@ def login_required(view):
         if not current_user():
             flash("Please sign in to continue.", "warning")
             return redirect(url_for("login", next=request.path))
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def admin_required(view):
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if not current_user().is_admin:
+            abort(403)
+        if not session.get("admin_unlocked"):
+            return redirect(url_for("admin_unlock"))
         return view(*args, **kwargs)
 
     return wrapped
@@ -274,6 +299,134 @@ def register_routes(app):
         flash(f"Table for {guests} reserved on {date} at {time}. We look forward to you.", "success")
         return redirect(request.referrer or url_for("home"))
 
+    @app.route("/admin/")
+    @admin_required
+    def admin_dashboard():
+        stats = {
+            "users": User.query.count(),
+            "items": Item.query.count(),
+            "orders": Order.query.count(),
+            "reservations": Reservation.query.count(),
+            "revenue": db.session.query(func.coalesce(func.sum(Order.total_cents), 0)).scalar() / 100,
+        }
+        recent_orders = Order.query.order_by(Order.created_at.desc()).limit(5).all()
+        recent_reservations = Reservation.query.order_by(Reservation.created_at.desc()).limit(5).all()
+        return render_template(
+            "admin/dashboard.html",
+            stats=stats,
+            recent_orders=recent_orders,
+            recent_reservations=recent_reservations,
+        )
+
+    @app.route("/admin/unlock/", methods=["GET", "POST"])
+    @login_required
+    def admin_unlock():
+        if not current_user().is_admin:
+            abort(403)
+        if request.method == "POST":
+            check_csrf()
+            secret = request.form.get("secret_word", "")
+            if secrets.compare_digest(secret, app.config["ADMIN_SECRET_WORD"]):
+                session["admin_unlocked"] = True
+                flash("Admin panel unlocked.", "success")
+                return redirect(url_for("admin_dashboard"))
+            flash("Wrong secret word.", "error")
+            return render_template("admin/unlock.html"), 401
+        if session.get("admin_unlocked"):
+            return redirect(url_for("admin_dashboard"))
+        return render_template("admin/unlock.html")
+
+    @app.route("/admin/orders/")
+    @admin_required
+    def admin_orders():
+        all_orders = Order.query.order_by(Order.created_at.desc()).all()
+        return render_template("admin/orders.html", orders=all_orders, statuses=ORDER_STATUSES)
+
+    @app.route("/admin/orders/<int:order_id>/status", methods=["POST"])
+    @admin_required
+    def admin_order_status(order_id):
+        check_csrf()
+        order = db.session.get(Order, order_id)
+        if not order:
+            abort(404)
+        status = request.form.get("status", "")
+        if status not in ORDER_STATUSES:
+            flash("Unknown status.", "error")
+            return redirect(url_for("admin_orders"))
+        order.status = status
+        db.session.commit()
+        flash(f"Order #{order.id} marked as {status}.", "success")
+        return redirect(url_for("admin_orders"))
+
+    @app.route("/admin/items/")
+    @admin_required
+    def admin_items():
+        items = Item.query.order_by(Item.category, Item.name).all()
+        return render_template("admin/items.html", items=items, categories=CATEGORIES)
+
+    @app.route("/admin/items/new", methods=["GET", "POST"])
+    @admin_required
+    def admin_item_new():
+        return save_item_form(None)
+
+    @app.route("/admin/items/<int:item_id>/edit", methods=["GET", "POST"])
+    @admin_required
+    def admin_item_edit(item_id):
+        item = db.session.get(Item, item_id)
+        if not item:
+            abort(404)
+        return save_item_form(item)
+
+    @app.route("/admin/items/<int:item_id>/toggle", methods=["POST"])
+    @admin_required
+    def admin_item_toggle(item_id):
+        check_csrf()
+        item = db.session.get(Item, item_id)
+        if not item:
+            abort(404)
+        item.active = not item.active
+        db.session.commit()
+        flash(f"{item.name} is now {'active' if item.active else 'hidden'}.", "success")
+        return redirect(url_for("admin_items"))
+
+    @app.route("/admin/items/<int:item_id>/delete", methods=["POST"])
+    @admin_required
+    def admin_item_delete(item_id):
+        check_csrf()
+        item = db.session.get(Item, item_id)
+        if not item:
+            abort(404)
+        name = item.name
+        CartItem.query.filter_by(item_id=item.id).delete()
+        db.session.delete(item)
+        db.session.commit()
+        flash(f"{name} removed from the menu.", "success")
+        return redirect(url_for("admin_items"))
+
+    @app.route("/admin/reservations/")
+    @admin_required
+    def admin_reservations():
+        all_reservations = Reservation.query.order_by(Reservation.created_at.desc()).all()
+        return render_template("admin/reservations.html", reservations=all_reservations)
+
+    @app.route("/admin/reservations/<int:reservation_id>/delete", methods=["POST"])
+    @admin_required
+    def admin_reservation_delete(reservation_id):
+        check_csrf()
+        reservation = db.session.get(Reservation, reservation_id)
+        if not reservation:
+            abort(404)
+        db.session.delete(reservation)
+        db.session.commit()
+        flash("Reservation removed.", "success")
+        return redirect(url_for("admin_reservations"))
+
+    @app.route("/admin/users/")
+    @admin_required
+    def admin_users():
+        all_users = User.query.order_by(User.created_at.desc()).all()
+        return render_template("admin/users.html", users=all_users)
+
     @app.route("/api/cart/add", methods=["POST"])
     def api_cart_add():
         data = request.get_json(silent=True) or {}
@@ -328,6 +481,74 @@ def register_routes(app):
         return jsonify(count=cart_count())
 
 
+def save_item_form(item):
+    categories = CATEGORIES
+    images = ITEM_IMAGES
+    if request.method == "POST":
+        check_csrf()
+        name = request.form.get("name", "").strip()
+        category = request.form.get("category", "")
+        description = request.form.get("description", "").strip()
+        price_raw = request.form.get("price", "").strip().replace(",", ".")
+        image = request.form.get("image", "").strip() or ITEM_IMAGES[0]
+        errors = []
+        try:
+            price = round(float(price_raw) * 100)
+            if price <= 0:
+                raise ValueError
+        except ValueError:
+            errors.append("Price must be a positive number, e.g. 4.50")
+            price = None
+        if not 1 <= len(name) <= 80:
+            errors.append("Name must be 1-80 characters.")
+        if category not in CATEGORIES:
+            errors.append("Please choose a category.")
+        if len(description) > 280:
+            errors.append("Description must be at most 280 characters.")
+        if errors:
+            for error in errors:
+                flash(error, "error")
+            return render_template(
+                "admin/item_form.html",
+                item=item,
+                categories=categories,
+                images=images,
+                form=request.form,
+            ), 400
+        if item is None:
+            if Item.query.filter_by(name=name).first():
+                flash("An item with that name already exists.", "error")
+                return render_template(
+                    "admin/item_form.html",
+                    item=None,
+                    categories=categories,
+                    images=images,
+                    form=request.form,
+                ), 400
+            item = Item(name=name)
+            db.session.add(item)
+        elif Item.query.filter(Item.name == name, Item.id != item.id).first():
+            flash("An item with that name already exists.", "error")
+            return render_template(
+                "admin/item_form.html",
+                item=item,
+                categories=categories,
+                images=images,
+                form=request.form,
+            ), 400
+        item.name = name
+        item.category = category
+        item.description = description[:280]
+        item.price_cents = price
+        item.image = image[:160]
+        item.featured = request.form.get("featured") == "on"
+        item.active = request.form.get("active", "on") == "on"
+        db.session.commit()
+        flash(f"{name} saved.", "success")
+        return redirect(url_for("admin_items"))
+    return render_template("admin/item_form.html", item=item, categories=categories, images=images, form=None)
+
+
 def apply_cart_change(item_id, qty):
     user = current_user()
     if user:
@@ -370,6 +591,10 @@ def register_error_pages(app):
     @app.errorhandler(404)
     def not_found(error):
         return render_template("error.html", code=404, message="This page has melted away."), 404
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        return render_template("error.html", code=403, message="This door is for the staff only."), 403
 
     @app.errorhandler(500)
     def server_error(error):

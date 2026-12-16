@@ -49,11 +49,13 @@ def run():
                 )
             )
         for username, email, password in DEMO_USERS:
-            if User.query.filter_by(email=email).first():
-                continue
-            user = User(username=username, email=email)
-            user.set_password(password)
-            db.session.add(user)
+            user = User.query.filter_by(email=email).first()
+            if not user:
+                user = User(username=username, email=email)
+                user.set_password(password)
+                db.session.add(user)
+            if username == "aurelius":
+                user.is_admin = True
         db.session.commit()
         print(f"Seeded {Item.query.count()} items and {User.query.count()} users.")
 

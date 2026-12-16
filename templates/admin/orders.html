@@ -1,0 +1,31 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin %}
+<div class="admin-panel reveal visible">
+  <h2>All orders</h2>
+  {% for order in orders %}
+  <div class="admin-row">
+    <span class="order-id">#{{ order.id }}</span>
+    <div class="admin-item-info">
+      <h3>{{ order.customer_name }} — {{ order.fulfillment }}</h3>
+      <p class="muted">
+        {% for line in order.items %}{{ line.quantity }}&times; {{ line.item_name }}{{ ", " if not loop.last }}{% endfor %}
+        {% if order.note %} — &ldquo;{{ order.note }}&rdquo;{% endif %}
+      </p>
+      <p class="muted">{{ order.created_at.strftime('%d %b %Y, %H:%M') }} UTC</p>
+    </div>
+    <span class="price">{{ '%.2f'|format(order.total) }} &euro;</span>
+    <form method="post" action="{{ url_for('admin_order_status', order_id=order.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <select name="status" onchange="this.form.submit()">
+        {% for status in statuses %}
+        <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  {% else %}
+  <p class="admin-empty">No orders yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

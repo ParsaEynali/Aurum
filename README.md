@@ -5,6 +5,7 @@ Aurum is a luxury **café & patisserie** experience — artisan coffee, golden p
 ## ✨ Features
 
 - ☕ **Database-driven menu** — coffee, patisserie and boulangerie categories, seeded with a full menu
+- 🛡 **Admin panel** — secret-word gated back office: dashboard stats, menu management (create/edit/hide/delete), order status workflow, reservations and users
 - 🔐 **User accounts** — register / login / logout with Werkzeug password hashing and CSRF protection on every form and API call
 - 🛒 **Interactive cart** — AJAX add / update / remove with no page reloads, animated cart badge, guest carts merged into your account at login
 - 📦 **Orders** — checkout, order confirmation page and full order history
@@ -24,7 +25,7 @@ python app.py
 
 Then open in your browser: `http://127.0.0.1:5000`
 
-Demo account: **`aurum_demo` / `aurum-demo-2024`**
+Demo accounts: **`aurum_demo` / `aurum-demo-2024`** · admin: **`aurelius` / `aurelius-2024`**
 
 ## ⚙️ Configuration (environment variables)
 
@@ -32,15 +33,32 @@ Demo account: **`aurum_demo` / `aurum-demo-2024`**
 |---|---|---|
 | `SECRET_KEY` | Flask session/CSRF secret | `dev-secret-key-change-me-in-production` |
 | `DATABASE_URL` | SQLAlchemy database URI | `sqlite:///aurum.db` |
+| `ADMIN_SECRET_WORD` | Extra unlock layer for the admin panel | `aurum-admin-unlock` |
+
+## 🛡 Admin panel
+
+Sign in as `aurelius`, open **Admin** in the navigation and enter the secret word (`ADMIN_SECRET_WORD`).
+
+| Area | What you can do |
+|---|---|
+| Dashboard | Revenue, order / item / user / reservation counts, latest activity |
+| Menu | Create, edit, hide/show and delete items (name, category, description, price, image, featured) |
+| Orders | Full list with items and notes; move orders through `received → preparing → ready → completed` |
+| Reservations | Review and remove table bookings |
+| Users | See everyone registered |
+
+The panel is protected by three layers: login, the `is_admin` flag, and the secret word.
 
 ## 🗂 Project structure
 
 ```
-app.py            Flask app: routes, auth, cart API, orders, reservations
+app.py            Flask app: routes, auth, cart API, orders, reservations, admin panel
 models.py         User, Item, CartItem, Order, OrderItem, Reservation
-seed.py           Menu + demo users
-templates/        Jinja templates (base layout, pages, auth, cart, orders)
+seed.py           Menu + demo users (aurelius is the admin)
+smoke_test.py     End-to-end checks: pages, auth, cart, orders, admin
+templates/        Jinja templates (base layout, pages, auth, cart, orders, admin)
 static/           style.css, script.js (original effects), app.js (cart/menu interactions)
+.github/          CI workflow, PR and issue templates
 assets/img/       Photography
 ```
 
@@ -56,8 +74,19 @@ assets/img/       Photography
 | `/checkout/` | Place an order (requires sign-in) |
 | `/orders/`, `/orders/<id>/` | Order history and detail |
 | `POST /reserve/` | Table reservation |
+| `/admin/` (+ `/admin/items`, `/admin/orders`, `/admin/reservations`, `/admin/users`) | Admin panel (staff only) |
 | `POST /api/cart/add` · `update` · `remove`, `GET /api/cart/count` | Cart JSON API |
 
 ---
+
+## 🤝 Project docs
+
+| Document | Purpose |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to set up, code style, and open pull requests |
+| [CHANGELOG.md](CHANGELOG.md) | Every release and what changed |
+| [SECURITY.md](SECURITY.md) | How to report vulnerabilities (please don't open public issues for them) |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
+| [TERMS.md](TERMS.md) | Terms of service for the demo application |
 
 Made with ✦ by [@ParsaEynali](https://github.com/ParsaEynali) — originally a pure front-end experience, now a full-stack café.

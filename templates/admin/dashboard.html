@@ -1,0 +1,39 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin %}
+<div class="stat-grid reveal visible">
+  <div class="stat-card"><span class="stat-value">{{ '%.2f'|format(stats.revenue) }} &euro;</span><span class="stat-label">Total revenue</span></div>
+  <div class="stat-card"><span class="stat-value">{{ stats.orders }}</span><span class="stat-label">Orders</span></div>
+  <div class="stat-card"><span class="stat-value">{{ stats.items }}</span><span class="stat-label">Menu items</span></div>
+  <div class="stat-card"><span class="stat-value">{{ stats.users }}</span><span class="stat-label">Registered users</span></div>
+  <div class="stat-card"><span class="stat-value">{{ stats.reservations }}</span><span class="stat-label">Reservations</span></div>
+</div>
+
+<div class="admin-panels reveal visible">
+  <div class="admin-panel">
+    <h2>Latest orders</h2>
+    {% for order in recent_orders %}
+    <a class="admin-row" href="{{ url_for('admin_orders') }}">
+      <span class="order-id">#{{ order.id }}</span>
+      <span>{{ order.customer_name }}</span>
+      <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
+      <span class="price">{{ '%.2f'|format(order.total) }} &euro;</span>
+    </a>
+    {% else %}
+    <p class="admin-empty">No orders yet.</p>
+    {% endfor %}
+  </div>
+  <div class="admin-panel">
+    <h2>Latest reservations</h2>
+    {% for reservation in recent_reservations %}
+    <div class="admin-row">
+      <span>{{ reservation.name }}</span>
+      <span class="muted">{{ reservation.date }} at {{ reservation.time }}</span>
+      <span class="price">{{ reservation.guests }} guests</span>
+    </div>
+    {% else %}
+    <p class="admin-empty">No reservations yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

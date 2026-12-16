@@ -1,0 +1,23 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin %}
+<div class="admin-panel reveal visible">
+  <h2>Reservations</h2>
+  {% for reservation in reservations %}
+  <div class="admin-row">
+    <div class="admin-item-info">
+      <h3>{{ reservation.name }} — {{ reservation.guests }} guests</h3>
+      <p class="muted">{{ reservation.date }} at {{ reservation.time }} · {{ reservation.email }}</p>
+      {% if reservation.note %}<p class="muted">&ldquo;{{ reservation.note }}&rdquo;</p>{% endif %}
+    </div>
+    <form method="post" action="{{ url_for('admin_reservation_delete', reservation_id=reservation.id) }}" class="inline-form"
+          onsubmit="return confirm('Remove this reservation?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button class="btn small danger" type="submit">Delete</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="admin-empty">No reservations yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

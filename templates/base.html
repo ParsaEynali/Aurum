@@ -31,6 +31,7 @@
         <a href="{{ url_for('cart') }}" class="cart-link {% if request.endpoint == 'cart' %}active{% endif %}">
           Cart <span class="cart-badge" id="cart-badge">{{ cart_count }}</span>
         </a>
+        {% if user.is_admin %}<a href="{{ url_for('admin_dashboard') }}" class="nav-cta">Admin</a>{% endif %}
         <a href="#" id="logout-link">Sign out</a>
       {% else %}
         <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}class="active"{% endif %}>Sign in</a>
