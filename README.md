@@ -1,84 +1,63 @@
-<div align="center">
+# Aurum ☕
 
-<img src="preview/preview.svg" alt="Aurum — luxury bakery front-end experience" width="100%" />
-
-# ✨ Aurum
-
-**A luxury bakery front-end experience — four pages of golden animations, built with nothing but HTML, CSS and JavaScript.**
-
-No frameworks. No build step. No backend. Open it and it shines.
-
-[![Live Demo](https://img.shields.io/badge/🥐_Live_Demo-GitHub_Pages-d4af37?style=for-the-badge)](https://parsaeynali.github.io/Aurum/)
-[![License](https://img.shields.io/badge/License-MIT-d4af37?style=for-the-badge)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/ParsaEynali/Aurum?style=for-the-badge&color=f1d97b)](https://github.com/ParsaEynali/Aurum/stargazers)
-[![No Dependencies](https://img.shields.io/badge/Dependencies-0-22c55e?style=for-the-badge)](#-features)
-
-</div>
-
----
-
-## 🗺 Pages
-
-| Route | Page |
-|---|---|
-| `/` | Home — shimmering gold hero, floating particles, magnetic CTAs |
-| `/about/` | The story — scroll-reveal text, tilt gallery, house values |
-| `/menu/` | The menu — pastry cards with pointer-tracked glow borders |
-| `/bakers/` | The team — portrait cards with color-reveal hover |
+Aurum is a luxury **café & patisserie** experience — artisan coffee, golden pastries and handcrafted elegance. Built with **Flask** and **SQLAlchemy** on top of the original pure HTML/CSS/JS front-end: same golden aesthetic, now a real full-stack app.
 
 ## ✨ Features
 
-- 🥇 **Gold-on-black design** — serif typography, shimmering gradient headlines, hand-tuned easing curves
-- 🖱 **Click effects** — golden ripple bursts radiate from every press
-- 🧲 **Magnetic buttons** — CTAs lean toward your cursor and snap back
-- 🃏 **3D tilt cards** — cards rotate in perspective with a glow that follows the pointer
-- 🌊 **Scroll reveals** — staggered entrances via `IntersectionObserver`
-- 🌌 **Ambient particles** — slow-floating golden dust in every hero
-- 💡 **Cursor glow** — a soft golden light trails the mouse (auto-disabled on touch)
-- 📱 **Fully responsive** — animated slide-in navigation on mobile
-- ♿ **Accessible** — ARIA labels, keyboard-friendly, full `prefers-reduced-motion` support
-- 📷 **Imagery** — photos from [Unsplash](https://unsplash.com) (free to use under the Unsplash License)
+- ☕ **Database-driven menu** — coffee, patisserie and boulangerie categories, seeded with a full menu
+- 🔐 **User accounts** — register / login / logout with Werkzeug password hashing and CSRF protection on every form and API call
+- 🛒 **Interactive cart** — AJAX add / update / remove with no page reloads, animated cart badge, guest carts merged into your account at login
+- 📦 **Orders** — checkout, order confirmation page and full order history
+- 📅 **Table reservations** — book a table (guests, date, time) straight from the home page
+- 🔎 **Menu interactivity** — category filter tabs and live search
+- 🔔 **Toast notifications** for every cart and order action
+- 🎨 The original effects kept intact: particles, cursor glow, magnetic buttons, ripple clicks, 3D card tilt and scroll reveals
+- 📱 Fully responsive (mobile and desktop)
 
-## 🚀 Quick Start
-
-```bash
-git clone https://github.com/ParsaEynali/Aurum.git
-cd Aurum
-```
-
-Then open `index.html` in your browser — or serve it statically:
+## 🚀 Getting started
 
 ```bash
-python3 -m http.server 8000
+pip install -r requirements.txt
+python seed.py      # create the menu + demo users
+python app.py
 ```
 
-Deploy it anywhere static files live: GitHub Pages, Netlify, Vercel — zero configuration needed.
+Then open in your browser: `http://127.0.0.1:5000`
 
-## 🎨 Make It Yours
+Demo account: **`aurum_demo` / `aurum-demo-2024`**
 
-Every color lives in the `:root` block at the top of `style.css`:
+## ⚙️ Configuration (environment variables)
 
-```css
-:root {
-  --gold: #d4af37;
-  --bg: #0b0a08;
-}
+| Variable | Description | Default (dev only) |
+|---|---|---|
+| `SECRET_KEY` | Flask session/CSRF secret | `dev-secret-key-change-me-in-production` |
+| `DATABASE_URL` | SQLAlchemy database URI | `sqlite:///aurum.db` |
+
+## 🗂 Project structure
+
+```
+app.py            Flask app: routes, auth, cart API, orders, reservations
+models.py         User, Item, CartItem, Order, OrderItem, Reservation
+seed.py           Menu + demo users
+templates/        Jinja templates (base layout, pages, auth, cart, orders)
+static/           style.css, script.js (original effects), app.js (cart/menu interactions)
+assets/img/       Photography
 ```
 
-Swap the gold for emerald or ruby and the whole site — buttons, glows, particles, cards — follows. All copy is Lorem Ipsum placeholder text, ready to be replaced with yours.
+## 🛠 Routes
 
-## 🤝 Contributing
+| Route | Description |
+|---|---|
+| `/` | Home with featured items + reservation form |
+| `/menu/` | Full menu with filters and live search |
+| `/about/`, `/bakers/` | Story and team |
+| `/register/`, `/login/`, `/logout/` | Account management |
+| `/cart/` | Cart with quantity steppers |
+| `/checkout/` | Place an order (requires sign-in) |
+| `/orders/`, `/orders/<id>/` | Order history and detail |
+| `POST /reserve/` | Table reservation |
+| `POST /api/cart/add` · `update` · `remove`, `GET /api/cart/count` | Cart JSON API |
 
-Issues and PRs are welcome — new pages, new effects, performance tweaks. Open an issue first for bigger ideas.
+---
 
-## 📄 License
-
-MIT — see [LICENSE](LICENSE).
-
-👤 Created by **[@ParsaEynali](https://github.com/ParsaEynali)**
-
-<div align="center">
-
-**If Aurum made you hover around for a minute, leave a star** ⭐
-
-</div>
+Made with ✦ by [@ParsaEynali](https://github.com/ParsaEynali) — originally a pure front-end experience, now a full-stack café.

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_card %}
+
+{% block title %}Menu — Aurum{% endblock %}
+{% block description %}The Aurum menu — golden espresso, cappuccinus, patisserie and artisan bread, handcrafted daily.{% endblock %}
+
+{% block hero %}
+<header class="page-hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="kicker reveal">Handcrafted Daily</p>
+    <h1 class="reveal" style="--d:.12s">Menu</h1>
+    <p class="tagline reveal" style="--d:.24s">Coffee brewed like gold, patisserie from another century and bread that crackles when you look at it.</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap">
+    <div class="menu-tools reveal">
+      <div class="filters" role="tablist">
+        <button class="filter active" data-filter="all">All</button>
+        {% for cat in grouped %}
+          <button class="filter" data-filter="{{ cat }}">{{ titles[cat][0] }}</button>
+        {% endfor %}
+      </div>
+      <input class="menu-search" type="search" placeholder="Search the menu&hellip;" aria-label="Search the menu" />
+    </div>
+    <p class="menu-empty" hidden>Nothing matches that search — try another word.</p>
+
+    {% for cat, items in grouped.items() %}
+    <section class="menu-section" data-category="{{ cat }}">
+      <div class="section-head reveal">
+        <p class="kicker">{{ titles[cat][0] }}</p>
+        <h2>{{ titles[cat][1] }}</h2>
+        <div class="divider">&#10022;</div>
+      </div>
+      <div class="grid">
+        {% for item in items %}
+          {{ item_card(item, loop.index0, loop.index0 * 0.08) }}
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="banner">
+  <div class="wrap reveal">
+    <p class="kicker">Fresh Hours</p>
+    <h2>Brewed at Dawn, Gone by Dusk</h2>
+    <p class="tagline">The first shots are pulled at seven. The last croissant usually leaves before noon.</p>
+    <div class="cta-row">
+      <a class="btn solid magnetic" href="{{ url_for('about') }}">Why So Good?</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

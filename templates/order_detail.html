@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} — Aurum{% endblock %}
+
+{% block hero %}
+<header class="page-hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="kicker reveal">Thank You, {{ order.customer_name }}</p>
+    <h1 class="reveal" style="--d:.12s">Order #{{ order.id }}</h1>
+    <p class="tagline reveal" style="--d:.24s">Placed {{ order.created_at.strftime('%d %b %Y at %H:%M') }} UTC — {{ order.fulfillment|capitalize }}</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap">
+    <div class="cart-table reveal visible">
+      {% for line in order.items %}
+      <div class="cart-row">
+        <div class="cart-info">
+          <h3>{{ line.item_name }}</h3>
+          <p>{{ '%.2f'|format(line.unit_price) }} &euro; &times; {{ line.quantity }}</p>
+        </div>
+        <span class="price line-total">{{ '%.2f'|format(line.line_cents / 100) }} &euro;</span>
+      </div>
+      {% endfor %}
+      <div class="cart-total">
+        <span>Total</span>
+        <span class="price grand-total">{{ '%.2f'|format(order.total) }} &euro;</span>
+      </div>
+    </div>
+    <p class="order-status-line reveal visible">
+      Status: <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
+      {% if order.note %}<span class="order-note">Note: {{ order.note }}</span>{% endif %}
+    </p>
+    <div class="cta-row reveal visible">
+      <a class="btn solid magnetic" href="{{ url_for('orders') }}">All my orders</a>
+      <a class="btn magnetic" href="{{ url_for('menu') }}">Order again</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

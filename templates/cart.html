@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart — Aurum{% endblock %}
+
+{% block hero %}
+<header class="page-hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="kicker reveal">Your Selection</p>
+    <h1 class="reveal" style="--d:.12s">Cart</h1>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap">
+    {% if lines %}
+    <div class="cart-table reveal visible">
+      {% for line in lines %}
+      <div class="cart-row" data-item-id="{{ line.item.id }}">
+        <img class="cart-thumb" src="{{ url_for('static', filename=line.item.image) }}" alt="{{ line.item.name }}" loading="lazy" />
+        <div class="cart-info">
+          <h3>{{ line.item.name }}</h3>
+          <p>{{ '%.2f'|format(line.item.price) }} &euro; each</p>
+        </div>
+        <div class="qty-stepper" aria-label="Quantity for {{ line.item.name }}">
+          <button class="qty-btn" data-delta="-1" aria-label="Decrease quantity">&minus;</button>
+          <span class="qty-value">{{ line.qty }}</span>
+          <button class="qty-btn" data-delta="1" aria-label="Increase quantity">+</button>
+        </div>
+        <span class="price line-total">{{ '%.2f'|format(line.item.price * line.qty) }} &euro;</span>
+        <button class="cart-remove" data-item-id="{{ line.item.id }}" aria-label="Remove {{ line.item.name }}">&times;</button>
+      </div>
+      {% endfor %}
+      <div class="cart-total">
+        <span>Total</span>
+        <span class="price grand-total">{{ '%.2f'|format(total) }} &euro;</span>
+      </div>
+    </div>
+
+    <form class="checkout-card reveal visible" method="post" action="{{ url_for('checkout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      {% if user %}
+      <div class="form-grid">
+        <label>Name for the order <input type="text" name="name" maxlength="80" value="{{ user.username }}" /></label>
+        <label>Collection
+          <select name="fulfillment">
+            <option value="pickup">Pickup at the counter</option>
+            <option value="table">Bring to my table</option>
+          </select>
+        </label>
+        <label class="span-2">Note to the bakers <input type="text" name="note" maxlength="500" placeholder="Extra shot, oat milk, no sugar…" /></label>
+      </div>
+      <button class="btn solid magnetic wide" type="submit">Place order</button>
+      {% else %}
+      <p class="auth-alt">Almost there — <a href="{{ url_for('login', next=url_for('cart')) }}">sign in</a> or <a href="{{ url_for('register') }}">create an account</a> to place your order.</p>
+      {% endif %}
+    </form>
+    {% else %}
+    <div class="cart-empty reveal visible">
+      <div class="divider">&#10022;</div>
+      <h2>Your cart is empty</h2>
+      <p class="tagline">The espresso machine is warm and the croissants are still in the oven.</p>
+      <a class="btn solid magnetic" href="{{ url_for('menu') }}">Browse the menu</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} — Aurum{% endblock %}
+
+{% block content %}
+<section>
+  <div class="wrap cart-empty reveal visible">
+    <div class="divider">&#10022;</div>
+    <h2>{{ code }}</h2>
+    <p class="tagline">{{ message }}</p>
+    <a class="btn solid magnetic" href="{{ url_for('home') }}">Back to the café</a>
+  </div>
+</section>
+{% endblock %}
