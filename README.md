@@ -101,4 +101,4 @@ assets/img/       Photography
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
 | [TERMS.md](TERMS.md) | Terms of service for the demo application |
 
-Made with ✦ by [@ParsaEynali](https://github.com/ParsaEynali) — originally a pure front-end experience, now a full-stack café.
+Made with ❤️💙 by [@ParsaEynali](https://github.com/ParsaEynali) — originally a pure front-end experience, now a full-stack café.
