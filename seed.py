@@ -4,7 +4,7 @@ Usage:
     python seed.py
 """
 from app import app, db
-from models import Item, User
+from models import Item
 
 ITEMS = [
     # Coffee
@@ -26,12 +26,6 @@ ITEMS = [
     ("Panis Aurum", "boulangerie", "Brioche enriched with egg yolk and honey — soft as candlelight.", 1200, "kitchen.jpg", False),
 ]
 
-DEMO_USERS = [
-    ("aurum_demo", "demo@aurum.cafe", "aurum-demo-2024"),
-    ("aurelius", "aurelius@aurum.cafe", "aurelius-2024"),
-]
-
-
 def run():
     with app.app_context():
         db.create_all()
@@ -48,16 +42,8 @@ def run():
                     featured=featured,
                 )
             )
-        for username, email, password in DEMO_USERS:
-            user = User.query.filter_by(email=email).first()
-            if not user:
-                user = User(username=username, email=email)
-                user.set_password(password)
-                db.session.add(user)
-            if username == "aurelius":
-                user.is_admin = True
         db.session.commit()
-        print(f"Seeded {Item.query.count()} items and {User.query.count()} users.")
+        print(f"Seeded {Item.query.count()} items. No accounts or credentials were created.")
 
 
 if __name__ == "__main__":

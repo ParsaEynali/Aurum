@@ -3,7 +3,8 @@ import re
 import secrets
 import sys
 
-from app import app
+from app import app, db
+from models import User
 
 SUFFIX = secrets.token_hex(3)
 TESTER = f"tester_{SUFFIX}"
@@ -23,6 +24,17 @@ def csrf_of(html):
     match = re.search(r'name="csrf_token" value="([^"]+)"', html)
     return match.group(1) if match else ""
 
+
+with app.app_context():
+    app.config["ADMIN_SECRET_WORD"] = "test-admin-secret"
+    for username, email, password, is_admin in [
+        ("aurum_demo", f"other-{SUFFIX}@example.com", "other-test-1", False),
+        ("aurelius", f"admin-{SUFFIX}@example.com", "admin-test-1", True),
+    ]:
+        user = User(username=username, email=email, is_admin=is_admin)
+        user.set_password(password)
+        db.session.add(user)
+    db.session.commit()
 
 client = app.test_client()
 
@@ -110,7 +122,7 @@ check("order detail shows items", "Espresso Aureum" in detail_page and "extra ho
 # other user cannot see the order
 client3 = app.test_client()
 token3 = csrf_of(client3.get("/login/").get_data(as_text=True))
-client3.post("/login/", data={"csrf_token": token3, "username": "aurum_demo", "password": "aurum-demo-2024"})
+client3.post("/login/", data={"csrf_token": token3, "username": "aurum_demo", "password": "other-test-1"})
 check("other user gets 404 on foreign order", client3.get(ORDER_PATH).status_code == 404)
 
 # cart emptied after checkout
@@ -151,7 +163,7 @@ check("logout works", b"signed out" in response.data)
 # --- Admin panel ---
 admin = app.test_client()
 token = csrf_of(admin.get("/login/").get_data(as_text=True))
-admin.post("/login/", data={"csrf_token": token, "username": "aurelius", "password": "aurelius-2024"})
+admin.post("/login/", data={"csrf_token": token, "username": "aurelius", "password": "admin-test-1"})
 
 # sign a regular user back in to test the admin gate
 token = csrf_of(client.get("/login/").get_data(as_text=True))
@@ -166,7 +178,7 @@ unlock_page = admin.get("/admin/unlock/").get_data(as_text=True)
 token = csrf_of(unlock_page)
 response = admin.post("/admin/unlock/", data={"csrf_token": token, "secret_word": "wrong-word"})
 check("wrong secret word rejected", response.status_code == 401)
-response = admin.post("/admin/unlock/", data={"csrf_token": token, "secret_word": "aurum-admin-unlock"}, follow_redirects=True)
+response = admin.post("/admin/unlock/", data={"csrf_token": token, "secret_word": "test-admin-secret"}, follow_redirects=True)
 check("correct secret word unlocks", response.status_code == 200 and b"Admin Panel" in response.data and b"Total revenue" in response.data)
 
 # dashboard shows the earlier order and reservation

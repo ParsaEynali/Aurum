@@ -19,13 +19,13 @@ Aurum is a luxury **café & patisserie** experience — artisan coffee, golden p
 
 ```bash
 pip install -r requirements.txt
-python seed.py      # create the menu + demo users
+python seed.py      # create the menu items
 python app.py
 ```
 
 Then open in your browser: `http://127.0.0.1:5000`
 
-Demo accounts: **`aurum_demo` / `aurum-demo-2024`** · admin: **`aurelius` / `aurelius-2024`**
+The seed script creates menu items only. Register an account through the app; grant administrator access manually in your database, and configure a unique `ADMIN_SECRET_WORD` before using the admin panel.
 
 ## 🌐 About GitHub Pages
 
@@ -43,9 +43,11 @@ Instead, run it where Python runs:
 
 | Variable | Description | Default (dev only) |
 |---|---|---|
-| `SECRET_KEY` | Flask session/CSRF secret | `dev-secret-key-change-me-in-production` |
+| `SECRET_KEY` | Flask session/CSRF secret | Random per process in development; required in production |
 | `DATABASE_URL` | SQLAlchemy database URI | `sqlite:///aurum.db` |
-| `ADMIN_SECRET_WORD` | Extra unlock layer for the admin panel | `aurum-admin-unlock` |
+| `APP_ENV` | Set to `production` to require both secrets | unset |
+| `SESSION_COOKIE_SECURE` | Set to `true` when served over HTTPS | `false` |
+| `ADMIN_SECRET_WORD` | Extra unlock layer for the admin panel | Random per process in development; required in production |
 
 ## 🛡 Admin panel
 

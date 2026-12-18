@@ -40,10 +40,21 @@ ITEM_IMAGES = [
 
 def create_app():
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key-change-me-in-production")
+    secret_key = os.environ.get("SECRET_KEY")
+    is_production = os.environ.get("APP_ENV", "").lower() == "production"
+    if is_production and not secret_key:
+        raise RuntimeError("SECRET_KEY must be configured in production.")
+
+    app.config["SECRET_KEY"] = secret_key or secrets.token_hex(32)
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///aurum.db")
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    app.config["ADMIN_SECRET_WORD"] = os.environ.get("ADMIN_SECRET_WORD", "aurum-admin-unlock")
+    admin_secret = os.environ.get("ADMIN_SECRET_WORD")
+    if is_production and not admin_secret:
+        raise RuntimeError("ADMIN_SECRET_WORD must be configured in production.")
+    app.config["ADMIN_SECRET_WORD"] = admin_secret or secrets.token_urlsafe(32)
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE", "").lower() in ("1", "true", "yes")
 
     db.init_app(app)
     register_routes(app)
@@ -97,7 +108,8 @@ def csrf_token():
 
 def check_csrf():
     sent = request.headers.get("X-CSRFToken") or request.form.get("csrf_token")
-    if not sent or sent != session.get("csrf_token"):
+    expected = session.get("csrf_token")
+    if not isinstance(sent, str) or not isinstance(expected, str) or not secrets.compare_digest(sent, expected):
         abort(400, description="Invalid or missing CSRF token.")
 
 
@@ -106,26 +118,54 @@ def cart_items_db(user):
 
 
 def session_cart():
-    cart = session.get("cart", [])
-    return [entry for entry in cart if isinstance(entry, dict) and "id" in entry and "qty" in entry]
+    raw_cart = session.get("cart", [])
+    if not isinstance(raw_cart, list):
+        return []
+
+    cleaned = []
+    for entry in raw_cart:
+        if not isinstance(entry, dict):
+            continue
+        item_id, quantity = entry.get("id"), entry.get("qty")
+        if type(item_id) is not int or item_id <= 0 or type(quantity) is not int:
+            continue
+        if quantity <= 0:
+            continue
+        cleaned.append({"id": item_id, "qty": min(MAX_QTY, quantity)})
+    return cleaned
 
 
 def cart_count():
     user = current_user()
     if user:
         return int(db.session.query(func.coalesce(func.sum(CartItem.quantity), 0)).filter_by(user_id=user.id).scalar())
-    return sum(max(1, int(entry["qty"])) for entry in session_cart())
+    return sum(entry["qty"] for entry in session_cart())
 
 
-def merge_session_cart(user):
-    for entry in session_cart():
-        existing = CartItem.query.filter_by(user_id=user.id, item_id=entry["id"]).first()
+def merge_session_cart(user, guest_cart=None):
+    for entry in guest_cart if guest_cart is not None else session_cart():
+        item = db.session.get(Item, entry["id"])
+        if not item or not item.active:
+            continue
+        existing = CartItem.query.filter_by(user_id=user.id, item_id=item.id).first()
         if existing:
-            existing.quantity = min(MAX_QTY, existing.quantity + max(1, int(entry["qty"])))
+            existing.quantity = min(MAX_QTY, existing.quantity + entry["qty"])
         else:
-            db.session.add(CartItem(user_id=user.id, item_id=entry["id"], quantity=min(MAX_QTY, max(1, int(entry["qty"])))))
+            db.session.add(CartItem(user_id=user.id, item_id=item.id, quantity=min(MAX_QTY, entry["qty"])))
     session.pop("cart", None)
     db.session.commit()
+
+
+def safe_next_url(value):
+    if not isinstance(value, str) or not value.startswith("/") or value.startswith("//"):
+        return None
+    if "\\" in value or any(ord(char) < 32 or ord(char) == 127 for char in value):
+        return None
+    from urllib.parse import urlsplit
+    parsed = urlsplit(value)
+    if parsed.scheme or parsed.netloc:
+        return None
+    return value
 
 
 def register_routes(app):
@@ -180,8 +220,10 @@ def register_routes(app):
             user.set_password(password)
             db.session.add(user)
             db.session.commit()
+            guest_cart = session_cart()
+            session.clear()
             session["user_id"] = user.id
-            merge_session_cart(user)
+            merge_session_cart(user, guest_cart)
             flash("Welcome to Aurum — your account is ready.", "success")
             return redirect(url_for("home"))
         return render_template("register.html")
@@ -198,11 +240,13 @@ def register_routes(app):
             if not user or not user.check_password(password):
                 flash("Invalid credentials. Please try again.", "error")
                 return render_template("login.html", username=request.form.get("username", "")), 401
+            guest_cart = session_cart()
+            session.clear()
             session["user_id"] = user.id
-            merge_session_cart(user)
+            merge_session_cart(user, guest_cart)
             flash(f"Welcome back, {user.username}.", "success")
-            next_url = request.args.get("next") or request.form.get("next")
-            if next_url and next_url.startswith("/") and not next_url.startswith("//"):
+            next_url = safe_next_url(request.args.get("next") or request.form.get("next"))
+            if next_url:
                 return redirect(next_url)
             return redirect(url_for("home"))
         return render_template("login.html")
@@ -210,7 +254,7 @@ def register_routes(app):
     @app.route("/logout/", methods=["POST"])
     def logout():
         check_csrf()
-        session.pop("user_id", None)
+        session.clear()
         flash("You have been signed out.", "info")
         return redirect(url_for("home"))
 
@@ -326,7 +370,8 @@ def register_routes(app):
         if request.method == "POST":
             check_csrf()
             secret = request.form.get("secret_word", "")
-            if secrets.compare_digest(secret, app.config["ADMIN_SECRET_WORD"]):
+            expected_secret = app.config["ADMIN_SECRET_WORD"]
+            if isinstance(secret, str) and secrets.compare_digest(secret, expected_secret):
                 session["admin_unlocked"] = True
                 flash("Admin panel unlocked.", "success")
                 return redirect(url_for("admin_dashboard"))
@@ -431,7 +476,13 @@ def register_routes(app):
     def api_cart_add():
         data = request.get_json(silent=True) or {}
         check_csrf()
-        item = db.session.get(Item, data.get("item_id"))
+        try:
+            item_id = int(data.get("item_id"))
+        except (TypeError, ValueError):
+            raise BadRequest()
+        if item_id <= 0:
+            raise BadRequest()
+        item = db.session.get(Item, item_id)
         if not item or not item.active:
             return jsonify(error="Item not found."), 404
         try:
@@ -550,6 +601,12 @@ def save_item_form(item):
 
 
 def apply_cart_change(item_id, qty):
+    try:
+        item_id = int(item_id)
+    except (TypeError, ValueError):
+        raise BadRequest()
+    if item_id <= 0:
+        raise BadRequest()
     user = current_user()
     if user:
         line = CartItem.query.filter_by(user_id=user.id, item_id=item_id).first()
