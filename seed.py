@@ -4,7 +4,7 @@ Usage:
     python seed.py
 """
 from app import app, db
-from models import Item, User
+from models import Item
 
 ITEMS = [
     # Coffee
