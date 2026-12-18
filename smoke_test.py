@@ -124,7 +124,7 @@ check("order detail shows items", "Espresso Aureum" in detail_page and "extra ho
 # other user cannot see the order
 client3 = app.test_client()
 token3 = csrf_of(client3.get("/login/").get_data(as_text=True))
-client3.post("/login/", data={"csrf_token": token3, "username": "aurum_demo", "password": "other-test-1"})
+client3.post("/login/", data={"csrf_token": token3, "username": OTHER_USER, "password": "other-test-1"})
 check("other user gets 404 on foreign order", client3.get(ORDER_PATH).status_code == 404)
 
 # cart emptied after checkout
@@ -165,7 +165,7 @@ check("logout works", b"signed out" in response.data)
 # --- Admin panel ---
 admin = app.test_client()
 token = csrf_of(admin.get("/login/").get_data(as_text=True))
-admin.post("/login/", data={"csrf_token": token, "username": "aurelius", "password": "admin-test-1"})
+admin.post("/login/", data={"csrf_token": token, "username": ADMIN_USER, "password": "admin-test-1"})
 
 # sign a regular user back in to test the admin gate
 token = csrf_of(client.get("/login/").get_data(as_text=True))
@@ -214,7 +214,13 @@ check("invalid price rejected", response.status_code == 400 and b"positive numbe
 # edit the new item
 with app.app_context():
     from models import Item
-    item_id = Item.query.filter_by(name="Ristretto Regis").first().id
+    created_item = Item.query.filter_by(name="Ristretto Regis").first()
+    item_id = created_item.id if created_item else None
+check("created item can be loaded for edit", item_id is not None)
+if item_id is None:
+    print("Cannot continue item edit/toggle/delete checks because item creation failed.")
+    failures.append("item lifecycle checks skipped: Ristretto Regis was not created")
+    item_id = -1
 response = admin.post(
     f"/admin/items/{item_id}/edit",
     data={"csrf_token": token, "name": "Ristretto Regis", "category": "coffee", "description": "Short, dark and royal.", "price": "4.20", "image": "assets/img/croissant.jpg", "featured": "on", "active": "on"},
@@ -252,7 +258,7 @@ check("admin sees reservations", "2026-02-14" in reservations_page and "Tester" 
 
 # users page lists users
 users_page = admin.get("/admin/users/").get_data(as_text=True)
-check("admin sees users", TESTER in users_page and "aurum_demo" in users_page)
+check("admin sees users", TESTER in users_page and OTHER_USER in users_page and ADMIN_USER in users_page)
 
 # admin CSRF still enforced
 response = admin.post(f"/admin/orders/{ORDER}/status", data={"status": "ready"})
