@@ -20,7 +20,7 @@ You will receive an acknowledgement within **72 hours**. Fixes are prioritised b
 
 Aurum is a demo-grade Flask application. Known deliberate trade-offs, so you don't waste time reporting them:
 
-- The default `SECRET_KEY` and `ADMIN_SECRET_WORD` in `app.py` are **development defaults** — always override them with environment variables in any real deployment.
+- In development, `SECRET_KEY` and `ADMIN_SECRET_WORD` are generated randomly per process when not supplied. In production (`APP_ENV=production`), both must be provided through environment variables. Set stable, high-entropy values so sessions remain valid across restarts and multiple workers; never commit them.
 - SQLite is the default storage; there is no rate limiting or account lockout, and no email verification.
 - Sessions are cookie-based (Flask's signed session cookie), with CSRF tokens on every state-changing form and API call.
 

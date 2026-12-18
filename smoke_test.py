@@ -9,6 +9,8 @@ from models import User
 SUFFIX = secrets.token_hex(3)
 TESTER = f"tester_{SUFFIX}"
 TESTER_EMAIL = f"tester-{SUFFIX}@example.com"
+OTHER_USER = f"other_{SUFFIX}"
+ADMIN_USER = f"admin_{SUFFIX}"
 
 failures = []
 
@@ -28,8 +30,8 @@ def csrf_of(html):
 with app.app_context():
     app.config["ADMIN_SECRET_WORD"] = "test-admin-secret"
     for username, email, password, is_admin in [
-        ("aurum_demo", f"other-{SUFFIX}@example.com", "other-test-1", False),
-        ("aurelius", f"admin-{SUFFIX}@example.com", "admin-test-1", True),
+        (OTHER_USER, f"other-{SUFFIX}@example.com", "other-test-1", False),
+        (ADMIN_USER, f"admin-{SUFFIX}@example.com", "admin-test-1", True),
     ]:
         user = User(username=username, email=email, is_admin=is_admin)
         user.set_password(password)
@@ -122,7 +124,7 @@ check("order detail shows items", "Espresso Aureum" in detail_page and "extra ho
 # other user cannot see the order
 client3 = app.test_client()
 token3 = csrf_of(client3.get("/login/").get_data(as_text=True))
-client3.post("/login/", data={"csrf_token": token3, "username": "aurum_demo", "password": "other-test-1"})
+client3.post("/login/", data={"csrf_token": token3, "username": OTHER_USER, "password": "other-test-1"})
 check("other user gets 404 on foreign order", client3.get(ORDER_PATH).status_code == 404)
 
 # cart emptied after checkout
@@ -163,7 +165,7 @@ check("logout works", b"signed out" in response.data)
 # --- Admin panel ---
 admin = app.test_client()
 token = csrf_of(admin.get("/login/").get_data(as_text=True))
-admin.post("/login/", data={"csrf_token": token, "username": "aurelius", "password": "admin-test-1"})
+admin.post("/login/", data={"csrf_token": token, "username": ADMIN_USER, "password": "admin-test-1"})
 
 # sign a regular user back in to test the admin gate
 token = csrf_of(client.get("/login/").get_data(as_text=True))
@@ -212,7 +214,13 @@ check("invalid price rejected", response.status_code == 400 and b"positive numbe
 # edit the new item
 with app.app_context():
     from models import Item
-    item_id = Item.query.filter_by(name="Ristretto Regis").first().id
+    created_item = Item.query.filter_by(name="Ristretto Regis").first()
+    item_id = created_item.id if created_item else None
+check("created item can be loaded for edit", item_id is not None)
+if item_id is None:
+    print("Cannot continue item edit/toggle/delete checks because item creation failed.")
+    failures.append("item lifecycle checks skipped: Ristretto Regis was not created")
+    item_id = -1
 response = admin.post(
     f"/admin/items/{item_id}/edit",
     data={"csrf_token": token, "name": "Ristretto Regis", "category": "coffee", "description": "Short, dark and royal.", "price": "4.20", "image": "assets/img/croissant.jpg", "featured": "on", "active": "on"},
@@ -250,7 +258,7 @@ check("admin sees reservations", "2026-02-14" in reservations_page and "Tester" 
 
 # users page lists users
 users_page = admin.get("/admin/users/").get_data(as_text=True)
-check("admin sees users", TESTER in users_page and "aurum_demo" in users_page)
+check("admin sees users", TESTER in users_page and OTHER_USER in users_page and ADMIN_USER in users_page)
 
 # admin CSRF still enforced
 response = admin.post(f"/admin/orders/{ORDER}/status", data={"status": "ready"})

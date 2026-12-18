@@ -51,7 +51,7 @@ Instead, run it where Python runs:
 
 ## 🛡 Admin panel
 
-Sign in as `aurelius`, open **Admin** in the navigation and enter the secret word (`ADMIN_SECRET_WORD`).
+Register an account, then grant it administrator access by setting its `is_admin` field to `true` in the database. Sign in with that account, open **Admin** in the navigation and enter the configured secret word (`ADMIN_SECRET_WORD`). Do not use a shared or publicly documented administrator account.
 
 | Area | What you can do |
 |---|---|
@@ -68,7 +68,7 @@ The panel is protected by three layers: login, the `is_admin` flag, and the secr
 ```
 app.py            Flask app: routes, auth, cart API, orders, reservations, admin panel
 models.py         User, Item, CartItem, Order, OrderItem, Reservation
-seed.py           Menu + demo users (aurelius is the admin)
+seed.py           Menu items only; it does not create user accounts
 smoke_test.py     End-to-end checks: pages, auth, cart, orders, admin
 templates/        Jinja templates (base layout, pages, auth, cart, orders, admin)
 static/           style.css, script.js (original effects), app.js (cart/menu interactions)

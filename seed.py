@@ -1,4 +1,4 @@
-"""Seed the Aurum database with the menu and a demo account.
+"""Seed the Aurum database with menu items only.
 
 Usage:
     python seed.py
