@@ -28,7 +28,6 @@ def csrf_of(html):
 with app.app_context():
     app.config["ADMIN_SECRET_WORD"] = "test-admin-secret"
     for username, email, password, is_admin in [
-        (TESTER, TESTER_EMAIL, "golden-test-1", False),
         ("aurum_demo", f"other-{SUFFIX}@example.com", "other-test-1", False),
         ("aurelius", f"admin-{SUFFIX}@example.com", "admin-test-1", True),
     ]:
