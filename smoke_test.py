@@ -9,6 +9,8 @@ from models import User
 SUFFIX = secrets.token_hex(3)
 TESTER = f"tester_{SUFFIX}"
 TESTER_EMAIL = f"tester-{SUFFIX}@example.com"
+OTHER_USER = f"other_{SUFFIX}"
+ADMIN_USER = f"admin_{SUFFIX}"
 
 failures = []
 
@@ -28,8 +30,8 @@ def csrf_of(html):
 with app.app_context():
     app.config["ADMIN_SECRET_WORD"] = "test-admin-secret"
     for username, email, password, is_admin in [
-        ("aurum_demo", f"other-{SUFFIX}@example.com", "other-test-1", False),
-        ("aurelius", f"admin-{SUFFIX}@example.com", "admin-test-1", True),
+        (OTHER_USER, f"other-{SUFFIX}@example.com", "other-test-1", False),
+        (ADMIN_USER, f"admin-{SUFFIX}@example.com", "admin-test-1", True),
     ]:
         user = User(username=username, email=email, is_admin=is_admin)
         user.set_password(password)
