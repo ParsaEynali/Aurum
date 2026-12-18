@@ -159,7 +159,7 @@ def merge_session_cart(user, guest_cart=None):
 def safe_next_url(value):
     if not isinstance(value, str) or not value.startswith("/") or value.startswith("//"):
         return None
-    if "\\\\" in value or any(ord(char) < 32 or ord(char) == 127 for char in value):
+    if "\\" in value or any(ord(char) < 32 or ord(char) == 127 for char in value):
         return None
     from urllib.parse import urlsplit
     parsed = urlsplit(value)
